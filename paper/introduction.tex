@@ -35,6 +35,26 @@ Theorem~\ref{thm:main} with $c'=c/2$ in the hypothesis on $M$.
 The original difference is an integer of magnitude less than one.
 \end{proof}
 
+\paragraph{A hardness threshold just above the cubic exponent.}
+Section~\ref{sec:hardness} bounds the precision from the other side.
+Write $w=\max(2,\floor{\log n})$. Under the subexponential lattice
+assumption of Vafa and Vaikuntanathan~\cite{vv}, or under a restricted
+form of Hypothesis~2 of Bhati et al.~\cite{bhati},
+Theorem~\ref{thm:hard} gives one polynomial-time computable precision
+$B(n)=2w^3H(w)$, with $H(w)\to\infty$ and $H(w)=w^{o(1)}$, such that on
+random dyadic, uniform and Gaussian inputs no fixed algorithm finds a
+nonzero ternary vector of discrepancy $\sqrt n\,2^{-cB(n)}$ with inverse
+polynomial probability, on a robust set of input sizes and for every
+fixed $c>0$. Thus $\log^3 n=o(B(n))$ while
+$B(n)=o(\log^{3+\varepsilon}n)$ for each fixed $\varepsilon>0$, which
+sharpens the fixed-$\varepsilon$ exclusion of~\cite[Corollary 3]{vv} in
+that asymptotic sense. Corollary~\ref{cor:hardpigeon} gives the matching
+bound for random sets of distinct positive integers, addressing the
+polynomial-time question of~\cite[Section 8]{bhati}. The two sides leave
+the exponent three itself open. Theorem~\ref{thm:main} stops a factor
+$(\log\log n)^3$ below $\log^3 n$, and the threshold starts a diverging
+factor above it.
+
 \paragraph{What differencing can achieve.}
 Karmarkar and Karp introduced differencing for partitioning.
 Its worst-case adaptation to subset balancing gives
@@ -48,7 +68,8 @@ $1/(b(n)-1)$. Both give $2^{-(1/2+o(1))\log^2 n}$ by
 elementary counting. Theorem~\ref{thm:largest} gives a separate sharp
 bound for the original rule that always subtracts the two largest
 numbers. On perfectly partitionable inputs its worst discrepancy tends
-to one. Neither result bounds all polynomial-time algorithms.
+to one. Neither result bounds all polynomial-time algorithms;
+Section~\ref{sec:hardness} does so under a lattice assumption.
 
 \paragraph{How the algorithm goes beyond differencing.}
 We temporarily allow larger integer coefficients. After
@@ -89,8 +110,12 @@ still permits unused indices. Chen et al.~\cite{cjrs} study average-case
 subset balancing. Mucha et al.~\cite{mnpw} and Randolph and
 W\k{e}grzycki~\cite{rw} give exact algorithms for problems in which
 the input need not admit an equality. We exploit the range where a
-solution is guaranteed. We make no claim of a general computational
-lower bound or a resolution of Gaussian full partitioning.
+solution is guaranteed. The lower bound of Section~\ref{sec:hardness}
+is conditional on the lattice hypotheses stated there, concerns a
+precision strictly above $\log^3 n$ bits, and relies on the reduction
+of~\cite{vv} together with the worst-case to average-case framework of
+Micciancio and Regev~\cite{mr07}. We make no unconditional claim and we
+do not resolve Gaussian full partitioning at the cubic exponent.
 
 \emph{Equal sums.}
 In the pigeonhole problem of Papadimitriou~\cite{pap}, $n$ positive
@@ -126,3 +151,8 @@ and Section~\ref{sec:finish} chooses the parameters.
 Section~\ref{sec:test} proves the representation test using published
 algorithms for Euclidean lattices. The list algorithm in
 Section~\ref{sec:filter} is independent of that test.
+Section~\ref{sec:hardness} proves the conditional hardness threshold.
+It reduces lattice problems to the balancing test, locates an interval
+of usable input sizes for each lattice dimension, and converts fixed
+positive exponents into one vanishing exponent by the delayed
+diagonalization method of Ladner~\cite{ladner}.

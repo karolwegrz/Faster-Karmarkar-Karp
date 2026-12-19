@@ -84,6 +84,15 @@ changes this to $1/(b(n)-1)$ for $n\ge2$. For the original largest
 differencing method, even inputs with a perfect full partition can
 give discrepancy tending to one. Both lower bounds concern specified
 differencing rules.
+
+Under the subexponential lattice assumption of Vafa and Vaikuntanathan,
+or under a restricted form of a hypothesis of Bhati et al., we also
+exhibit one polynomial-time computable precision $B(n)$ with
+$\log^3 n=o(B(n))$ and $B(n)=o(\log^{3+\varepsilon}n)$ for every fixed
+$\varepsilon>0$, at which even nonzero ternary answers are hard on
+random dyadic, uniform and Gaussian inputs. The algorithm above stays a
+factor $(\log\log n)^3$ below $\log^3 n$, so the cubic exponent itself
+remains open from both sides.
 \end{abstract}
 \vfill
 \begin{minipage}{.88\linewidth}
@@ -104,5 +113,6 @@ in the future. This is an unverified research draft.
 \input{balancing}
 \input{representations}
 \input{filter}
+\input{hardness}
 \input{references}
 \end{document}
