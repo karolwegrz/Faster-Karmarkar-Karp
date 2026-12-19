@@ -31,10 +31,10 @@
 \newcommand{\stacked}{\left[\begin{smallmatrix}M\\I_d\end{smallmatrix}\right]}
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \setlength{\emergencystretch}{1.2em}
-% The unnumbered title is physical page 1. Only the first page of the
-% introduction (physical page 2, printed page 1) has no watermark.
+% The unnumbered title is physical page 1. Only that first page has no
+% watermark; every later page carries it.
 \AddToHook{shipout/background}{%
-  \ifnum\ReadonlyShipoutCounter=2\relax
+  \ifnum\ReadonlyShipoutCounter=1\relax
   \else
     \put(.5\paperwidth,-.5\paperheight){%
       \makebox(0,0){\rotatebox{44}{%
