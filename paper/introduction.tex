@@ -1,0 +1,128 @@
+\section{Introduction}
+
+Given $n$ rationals $a_1,\ldots,a_n\in[0,1]$, the \emph{number balancing problem}
+asks for a nonzero $z\in\{-1,0,1\}^n$ with small \emph{discrepancy}
+$|\sum_i z_i a_i|$. The signs specify two disjoint subsets. An index
+with coefficient zero is unused. In this version, called \emph{subset balancing},
+one subset may be empty. A \emph{full partition} uses every
+index. For example, $(1,0,\ldots,0)$ has discrepancy one under every
+full partition. We measure an absolute error, use binary encodings of
+rationals and integers, and take logarithms to base two.
+
+\begin{theorem}\label{thm:main}
+There is an absolute $c>0$ and a deterministic algorithm that, given any
+sufficiently large list of $n$ rationals in $[0,1]$, runs in time polynomial
+in the binary input length $|I|$ and finds two disjoint nonempty subsets of equal cardinality whose sums differ by at most
+\[
+  2^{-c\bs}.
+\]
+\end{theorem}
+The precision, measured in bits, exceeds $\log^{3-\varepsilon} n$ for
+each fixed $\varepsilon>0$ and sufficiently large $n$. The exponent loses a
+factor of $(\log\log n)^3$ from $\log^3 n$. We also give an
+$n^{O_C((\log\log n)^3)}\operatorname{poly}(|I|)$ algorithm for error
+$2^{-C\log^3 n}$ for every fixed $C>0$.
+
+\begin{corollary}\label{cor:equal}
+For some $c'>0$ and all sufficiently large $n$, two disjoint nonempty
+subsets of equal cardinality and equal sum can be found in deterministic
+polynomial time among $n$ integers in $[0,M]$ whenever
+$M\le 2^{c'\bs}$.
+\end{corollary}
+\begin{proof}
+If $M=0$, take two singletons. Otherwise divide by $M$ and apply
+Theorem~\ref{thm:main} with $c'=c/2$ in the hypothesis on $M$.
+The original difference is an integer of magnitude less than one.
+\end{proof}
+
+\paragraph{What differencing can achieve.}
+Karmarkar and Karp introduced differencing for partitioning.
+Its worst-case adaptation to subset balancing gives
+$2^{-\Omega(\log^2 n)}$ discrepancy~\cite{hrry,bhati}. We ask how
+well one can do by sorting, subtracting consecutive disjoint pairs
+and keeping a chosen number of the smallest differences. Even with
+adaptive choices and unlimited search, the best guarantee is exactly
+$1/b(n)$, where $b(n)$ counts partitions into powers of two
+(Theorem~\ref{thm:prefix}). Requiring two nonempty subsets changes the bound to
+$1/(b(n)-1)$. Both give $2^{-(1/2+o(1))\log^2 n}$ by
+elementary counting. Theorem~\ref{thm:largest} gives a separate sharp
+bound for the original rule that always subtracts the two largest
+numbers. On perfectly partitionable inputs its worst discrepancy tends
+to one. Neither result bounds all polynomial-time algorithms.
+
+\paragraph{How the algorithm goes beyond differencing.}
+We temporarily allow larger integer coefficients. After
+rounding pair differences, we look for many disjoint short lists on which
+we can express a common integer. Repeated forward scans and a reverse scan
+give representations in both directions. This lets us perform all
+rounding in the same coordinates. Pairs of lists supply three choices
+for each ternary digit. We first observe the aggregate rounding error
+and then choose the digits to cancel it. This halves the coefficient
+bound. For $h^3$ bits of integer precision, $O(h)$ halvings
+suffice to reach $\{-1,0,1\}$. Each halving combines $h^{O(1)}$ lists,
+so $h^{O(h)}$ inputs suffice. Taking $h$ of order $\log n/\log\log n$
+gives the exponent in Theorem~\ref{thm:main}.
+
+\clearpage
+\subsection*{Related work and scope}
+
+\emph{Differencing.}
+The starting point is Karmarkar and Karp's technical report
+\emph{The Differencing Method of Set Partitioning} (Berkeley,
+UCB/CSD-83-113, 1983). The probabilistic
+analysis of the optimum~\cite{kklo} and the analyses of simple and
+largest differencing~\cite{lueker,yakir,bm} concern random inputs.
+Korf~\cite{korf} turns differencing into a complete search by branching
+on how two values are combined. Michiels and coauthors~\cite{mkav,makvs}
+study performance ratios for the largest part in scheduling and
+cardinality-constrained variants. We measure the difference between
+two sums. Our analysis of prefix rules involves the binary partition
+function studied by Mahler and de Bruijn~\cite{mahler,bruijn}.
+Section~\ref{sec:bounds} proves both bounds without asymptotic estimates
+from that literature.
+
+\emph{Balancing.}
+Hoberg et al.~\cite{hrry} study worst-case number balancing with unused
+indices. Vafa and Vaikuntanathan~\cite{vv} study, among other questions,
+full partitions of Gaussian inputs. Our equal-cardinality guarantee
+still permits unused indices. Chen et al.~\cite{cjrs} study average-case
+subset balancing. Mucha et al.~\cite{mnpw} and Randolph and
+W\k{e}grzycki~\cite{rw} give exact algorithms for problems in which
+the input need not admit an equality. We exploit the range where a
+solution is guaranteed. We make no claim of a general computational
+lower bound or a resolution of Gaussian full partitioning.
+
+\emph{Equal sums.}
+In the pigeonhole problem of Papadimitriou~\cite{pap}, $n$ positive
+integers have total less than $2^n-1$. Two of the $2^n$ subset sums
+must coincide. Allcock et al.~\cite{allcock}, Jin and Wu~\cite{jw},
+and Jin, Williams and Zhang~\cite{jwz} developed faster search
+algorithms. Bhati et al.~\cite{bhati} give a subexponential algorithm
+in the dense regime. Their bound
+$\operatorname{poly}(n)M^{O(1/\log(n/\log M))}$ for entries at most $M$
+gives a polynomial guarantee for $\log M=O(\log^2 n)$.
+Corollary~\ref{cor:equal} extends that range. Section~\ref{sec:filter}
+also gives a direct implementation of their list construction with
+nearly linear dependence on the list length per merge.
+
+\emph{Attribution.}
+For context we also acknowledge Vasilakis's thesis on subset sum,
+Mertens's work on balanced partitioning, and recent manuscripts by
+Yamano and Shibuya on exact equal sums, Czy\.zewska, Drabik,
+Soko\l owski and W\k{e}grzycki on dense pigeonhole problems, and
+Baumann and Linnhoff-Popien on quantum algorithms. The idea of reducing the coefficient bound by
+halving came from T.~Liu and J.~Sun, \emph{Efficient
+$\mathrm{SIS}^{\infty}$ Algorithms with Fewer Columns} (2026/3348,
+13 December 2026), which treats families of bases. Here we append auxiliary zeros to disjoint rows and give a direct
+proof based on three choices for each balanced ternary digit.
+These acknowledgments record context and intellectual provenance.
+All external theorems used below come from refereed publications.
+We do not assert priority.
+
+\paragraph{Organization.}
+After the two differencing bounds, Section~\ref{sec:rows} gives the
+integer construction, Section~\ref{sec:halve} proves the halving step
+and Section~\ref{sec:finish} chooses the parameters.
+Section~\ref{sec:test} proves the representation test using published
+algorithms for Euclidean lattices. The list algorithm in
+Section~\ref{sec:filter} is independent of that test.

@@ -1,0 +1,135 @@
+\clearpage
+\section{Two sharp bounds for differencing}\label{sec:bounds}
+Each current value is a signed sum on its own nonempty set of indices.
+Subtraction reverses the second set's signs and joins the disjoint sets.
+Discarded indices receive zero coefficients.
+
+\subsection{Adjacent pairs and adaptive prefixes}
+
+\begin{definition}\label{def:prefix}
+A \emph{prefix rule} starts with the sorted input.
+On a sorted list $x_1\le\cdots\le x_m$ it can output a current value,
+or form the $\floor{m/2}$ differences $x_{2i}-x_{2i-1}$, sort them,
+and continue on any nonempty prefix. If $m$ is odd, the last value is
+discarded in this step. An adaptive choice is allowed. Outputting a singleton
+leaves the other subset empty.
+\end{definition}
+Let $b(m)$ count the unordered partitions of $m$ into powers of two,
+with $b(0)=1$. If the parts larger than one have total $2j$, halving these
+parts gives a partition of $j$ into powers of two. The number of ones
+is forced. Consequently
+\[
+ b(m)=1+\sum_{j=1}^{\floor{m/2}} b(j),\qquad
+ b(2j)-b(2j-1)=b(j)\quad(j\ge1).
+\]
+\begin{theorem}\label{thm:prefix}
+For every $n\ge1$, a deterministic polynomial-time prefix rule guarantees
+discrepancy at most $1/b(n)$ on rational inputs in $[0,1]^n$. A single rational input of
+length $n$ forces discrepancy at least $1/b(n)$ for every prefix rule,
+even if it explores all choices. If both subsets must be nonempty,
+the exact bound for $n\ge2$ is $1/(b(n)-1)$, attainable with equal cardinalities.
+\end{theorem}
+\begin{proof}
+We prove the upper bound $X/b(m)$ on lists with maximum $X$.
+Output $x_1$ if it meets this bound, which covers $m=1$. Otherwise
+write the sorted differences as $g_1\le\cdots\le g_{\floor{m/2}}$.
+Their intervals in the sorted input have disjoint interiors, so
+\[
+ \sum_j g_j\le X-x_1 < X\frac{b(m)-1}{b(m)}
+             =\sum_j X\frac{b(j)}{b(m)} .
+\]
+Take the first $j$ for which $g_j\le Xb(j)/b(m)$. Recursion on this
+prefix gives a value at most $g_j/b(j)\le X/b(m)$. The list length at
+least halves. The recurrence computes all counts in polynomial time
+since $b(m)\le 2^m$ by counting ordered compositions. Signed sums of
+disjoint inputs have polynomial bit length, for example by using the
+product of the input denominators as a common denominator.
+
+For the lower bound use the list $b(1),\ldots,b(n)$ divided by $b(n)$.
+It is sorted. A full round produces $b(1),\ldots,b(\floor{n/2})$
+with unchanged denominator. Every prefix thus repeats the construction at
+a shorter length, so all available values are at least $1/b(n)$.
+
+If both subsets must be nonempty, force the first round. Now
+$\sum_j g_j\le X$, so for some $j$, $g_j\le Xb(j)/(b(n)-1)$.
+Recurse on that prefix with the preceding rule. Every gap uses a
+pair with opposite signs, so the two subsets have equal size.
+Conversely, start with $(b(i)-1)/(b(n)-1)$ for $1\le i\le n$.
+The forced round gives $b(j)/(b(n)-1)$ and the same prefix argument
+applies.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=.75cm,>=Latex,font=\small]
+\foreach \i/\a/\b/\c in {0/1/2/1,1/2/4/2,2/4/6/2,3/6/10/4}{
+ \node (a\i) at (2*\i,1) {$\a$};
+ \node (b\i) at (2*\i+1,1) {$\b$};
+ \node[blue!60!black] (c\i) at (2*\i+.5,0) {$\c$};
+ \draw[gray!80] (a\i)--(c\i)--(b\i);}
+ \draw[blue!60!black] (.16,-.36)--++(0,-.12)--++(4.68,0)--++(0,.12);
+ \node[right] at (7.65,1) {input};
+ \node[right] at (7.65,0) {differences};
+\end{tikzpicture}
+\caption{The unforced case for $n=8$, scaled by $10$. The bracket keeps three differences.}
+\end{figure}
+
+\clearpage
+For completeness we give elementary estimates on the size of the bound.
+Let $L=\log n$ and $q=\floor L$. Specifying the multiplicities of
+$2^i$ for $1\le i\le q$ determines the number of ones. There are at most
+$\prod_{i=1}^q(1+n/2^i)$ choices, so $\log b(n)\le L^2/2+O(L)$.
+For $j=\floor{L-\log L}$ and large $n$, allow each multiplicity up to
+$\floor{n/(L2^i)}$ for $1\le i\le j$ and fill the rest with ones. These
+choices cost at most $jn/L\le n$. Their number has logarithm at least
+$j(L-\log L)-j(j+1)/2$. Thus
+\[
+  1/b(n)=2^{-(1/2+o(1))\log^2 n}.
+\]
+The lower bound depends on the prefix restriction. The hard input
+itself has equal entries for $n\ge3$.
+
+\subsection{The original largest differencing method}
+Largest differencing replaces the two largest values by their
+nonnegative difference until one value $\LD(a)$ remains. Let $\Opt(a)$ be
+the minimum discrepancy over \emph{full} partitions, and put $X=\max_i a_i$.
+\begin{theorem}\label{thm:largest}
+For $n\ge 1$, let $r=2\floor{(n-1)/4}$. Then
+\[
+ \LD(a)\ \le\ \frac{rX+\Opt(a)}{r+1}.
+\]
+For $n\ge5$ and $X=1$, equality is possible at every rational
+$\Opt(a)\in[0,1]$. In particular the worst discrepancy on perfectly
+partitionable inputs in $[0,1]^n$ is exactly $r/(r+1)$.
+\end{theorem}
+\begin{proof}
+For at most four inputs an optimum can separate the two largest.
+Indeed, pad by zeros to $a\ge b\ge c\ge d$. Keeping $a,b$ together
+costs at least $a+b-c-d$, and $|a+d-b-c|$ is no larger.
+Thus the first replacement preserves the optimum, and induction finishes
+this case. Padding with zeros leaves both values unchanged.
+
+Now $r\ge2$. Scale to $X=1$, the all-zero case being immediate.
+Write $D=\LD(a)$. We need only consider $D>r/(r+1)\ge2/3$.
+Call values at least $D$ large. No intermediate maximum can fall below
+$D$, as differencing never increases it. Each pair of large values gives
+a difference at most $1-D<D$. Hence the initial number of large
+values is odd, say $2s+1$. Write them as $x_1\ge\cdots\ge x_{2s+1}=u$.
+Let $S$ be the sum of the other inputs and $G=\sum_{i=1}^s(x_{2i-1}-x_{2i})$.
+After these $s$ pairs, the only large value $u$ must remain large
+as it absorbs each smaller value. Thus $D=u-G-S$.
+
+In any full partition one side has at least $s+1$ large values. Its
+excess over the other side is at least
+$\sum_{i=s+1}^{2s+1} x_i-\sum_{i=1}^s x_i-S$.
+If $s$ is even this is at least $(s+1)u-s-S\ge(s+1)D-s$.
+If $s$ is odd, $x_s-x_{s+1}$ is one of the gaps counted in $G$.
+Removing this pair from the two sums gives the lower bound
+$su-(s-1)-G-S\ge sD-(s-1)$. In either case the bound is at least
+$(r+1)D-r$, since $2\floor{s/2}\le r$ and $D\le1$.
+
+For equality take $r$ ones, $r+1$ copies of $x=(r+\delta)/(r+1)$,
+and fill the remaining positions with zeros. The two groups differ in
+sum by $\delta$. Since $r$ is even, largest differencing returns $x$.
+The proved inequality gives $\Opt(a)\ge(r+1)x-r=\delta$, proving equality.
+\end{proof}

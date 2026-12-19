@@ -1,0 +1,14 @@
+{
+  "collision_stages": {
+    "initial": 1679,
+    "merge-1": 141,
+    "merge-2": 134,
+    "merge-3": 62,
+    "merge-4": 1
+  },
+  "convolution_cases": 1391,
+  "merge_cases": 200,
+  "rational_cases": 100,
+  "seed": 20261014,
+  "solver_cases": 2020
+}

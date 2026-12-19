@@ -1,0 +1,106 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\IfFileExists{libertine.sty}{\usepackage{libertine}}{\usepackage{lmodern}}
+\usepackage{amsmath,amssymb,amsthm,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{microtype,accsupp}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{todonotes}
+\newcommand{\anubhav}[1]{\todo[inline,color=blue!9]{Anubhav Dhar: #1}}
+\newcommand{\tim}[1]{\todo[inline,color=orange!14]{Tim Randolph: #1}}
+\newcommand{\karol}[1]{\todo[inline,color=green!10]{Karol W\k{e}grzycki: #1}}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\Opt}{\operatorname{OPT}}
+\newcommand{\LD}{\operatorname{LD}}
+\newcommand{\bs}{(\log n/\log\log n)^{3}}
+\newenvironment{claimproof}{%
+  \renewcommand{\qedsymbol}{$\blacksquare$}%
+  \begin{proof}[Proof of the claim]}{\end{proof}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\stacked}{\left[\begin{smallmatrix}M\\I_d\end{smallmatrix}\right]}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.2em}
+% The unnumbered title is physical page 1. Only the first page of the
+% introduction (physical page 2, printed page 1) has no watermark.
+\AddToHook{shipout/background}{%
+  \ifnum\ReadonlyShipoutCounter=2\relax
+  \else
+    \put(.5\paperwidth,-.5\paperheight){%
+      \makebox(0,0){\rotatebox{44}{%
+        \color{black!14}\sffamily\bfseries\fontsize{68}{80}\selectfont
+        \BeginAccSupp{method=escape,ActualText={LLM Generated}}%
+        LLM Generated\EndAccSupp{}}}}%
+  \fi}
+\raggedbottom
+\begin{document}
+\hypersetup{pageanchor=false,pdftitle={Improving on Karmarkar-Karp for the Number Balancing Problem with 2\string^(-Omega((log n / log log n)\string^3)) Discrepancy in Polynomial Time},
+ pdfsubject={LLM Generated. Prompters: Anubhav Dhar, Tim Randolph, Karol Węgrzycki.}}
+\begin{titlepage}
+\centering
+\vspace*{.57in}
+{\LARGE\bfseries Improving on Karmarkar--Karp\\[4pt]for the Number Balancing Problem\par}
+\vspace{1.15em}
+{\Large\bfseries\boldmath
+$2^{-\Omega((\log n/\log\log n)^3)}$ Discrepancy in Polynomial Time\par}
+\vspace{2em}
+{\large\bfseries Prompters\par}
+\vspace{.65em}
+{\large Anubhav Dhar\textsuperscript{1}\qquad Tim Randolph\textsuperscript{2}\qquad Karol W\k{e}grzycki\textsuperscript{1}\par}
+\vspace{.45em}
+{\small\textsuperscript{1}Max Planck Institute for Informatics\qquad
+\textsuperscript{2}Harvey Mudd College\par}
+\vspace{2em}
+\begin{abstract}
+For all sufficiently large $n$, given $n$ rationals in $[0,1]$, a deterministic
+polynomial-time algorithm finds two disjoint, nonempty subsets of equal
+cardinality whose sums differ by at most
+\[
+  2^{-\Omega((\log n/\log\log n)^3)}.
+\]
+The algorithm first rounds pair differences to integers. Repeated forward scans and a reverse scan
+give many disjoint ways to express the same integer. To halve the
+coefficient bound, pairs of these representations provide three choices
+per ternary digit. The algorithm learns the rounding errors before it
+chooses the digits.
+
+We also determine two exact worst-case guarantees. For a family of
+adjacent-pair rules that retain a prefix of the sorted differences, the
+optimal worst-case discrepancy is $1/b(n)$, where $b(n)$ counts
+partitions of $n$ into powers of two. Requiring two nonempty subsets
+changes this to $1/(b(n)-1)$ for $n\ge2$. For the original largest
+differencing method, even inputs with a perfect full partition can
+give discrepancy tending to one. Both lower bounds concern specified
+differencing rules.
+\end{abstract}
+\vfill
+\begin{minipage}{.88\linewidth}
+\small
+\textbf{AI acknowledgment.}
+AI did all the work on this draft, including the mathematical research,
+proofs, software, tests, review and writing. The prompters currently
+do not understand the arguments and have not verified them. They plan
+to work through the proofs and prepare a clear, human-written exposition
+in the future. This is an unverified research draft.
+\end{minipage}
+\vspace*{.2in}
+\end{titlepage}
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\input{introduction}
+\input{differencing}
+\input{balancing}
+\input{representations}
+\input{filter}
+\input{references}
+\end{document}

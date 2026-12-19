@@ -1,0 +1,63 @@
+\clearpage
+\section{A list algorithm for equal sums}\label{sec:filter}
+This section gives a separate algorithm with a direct implementation.
+It covers some instances beyond the entry bound of
+Corollary~\ref{cor:equal}. We use the successive digit filtering
+of Bhati et al.~\cite{bhati}. It suffices to count pairs in all
+classes and construct pairs in just one class.
+
+\begin{theorem}\label{thm:filter}
+Let $k=2^s$, $s\ge0$, and $t\ge1$ be integers with $kt\le n$.
+Put $W=2^t$. Given positive integers of total $R<(W-1)W^s$,
+one can find two nonempty disjoint subsets of equal sum in deterministic
+time and space $\widetilde O(|I|+kW(\log(R+1)+\log(kW)))$ in the
+random-access bit model. Here $\widetilde O$ suppresses logarithmic
+factors. The output subsets may have different sizes.
+\end{theorem}
+\begin{proof}
+Use $k$ disjoint blocks of $t$ inputs, ignoring any remaining indices.
+At each leaf store all $W$ subset sums with their index sets. Stop
+whenever a list contains a repeated sum. Otherwise, at height $j$ of
+a complete binary tree maintain a list of $W$ distinct sums congruent
+to one another modulo $W^j$. The leaf invariant holds modulo one.
+
+At a merge write $P=W^j$. The two lists have sums $a+Pu$ and $b+Pv$
+for fixed residues $a,b\in[0,P)$. Bucket the entries by $u$ or $v$
+modulo $W$, respectively. Let $f_i$ and $g_i$ count entries in bucket
+$i$ in each list. For $0\le r<W$, exactly
+\[
+  \sum_{i=0}^{W-1} f_i g_{(r-i)\bmod W}
+\]
+pairs have sum congruent to $a+b+Pr$ modulo $PW$. These counts
+sum to $W^2$, so one is at least $W$. Choose a largest count and
+enumerate only the first $W$ pairs by scanning its matching buckets,
+skipping empty products. Distinct pairs have distinct unions by
+disjointness of the two input blocks. Sort their sums. Either there is
+a collision or this gives the required parent list.
+
+The counts form a cyclic convolution. Pack each histogram into the
+digits of an integer in base $2^{2t+1}$. No product coefficient
+exceeds $W^2$, so there are no carries. Multiply and add digits with
+the same index modulo $W$. Fast integer multiplication~\cite{hvh}
+takes $\widetilde O(W\log W)$ bit operations here. Packing and
+unpacking uses linear scans of fixed-width fields. The bucket scan
+visits $W$ buckets and constructs $W$ pairs. Each entry stores its
+sum and either a leaf mask or two pointers. The digit extraction uses
+shifts and masks. A modulus has at most $st+1$ bits, within a logarithmic
+factor of $\log(kW)$. Sorting, arithmetic, address costs and storage
+therefore fit the stated bounds over $k$ leaves and $k-1$ merges.
+Leaf sums can be computed directly in $O(t)$ additions each since
+$t=\log W$.
+
+Without a collision the root's $W$ distinct sums would span at least
+$(W-1)W^s>R$. Thus two distinct subsets with equal sum are found.
+Trace back their pointers and cancel their intersection. Positivity
+ensures both remaining subsets are nonempty.
+\end{proof}
+
+For example, if $8\mid n$, take $k=8$ and $t=n/8$. The time is
+$2^{n/8}\operatorname{poly}(|I|)$ for $R<2^{n/2}-2^{3n/8}$.
+For rational inputs put $F=\floor{((W-1)W^s-1)/n}-1$. If $F>0$,
+the positive integers $\floor{Fa_i}+1$ meet the strict total bound.
+Equality on these integers gives discrepancy at most $n/F$ on the
+original inputs by summing the at most $n$ rounding errors.

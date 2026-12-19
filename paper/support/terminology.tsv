@@ -1,0 +1,56 @@
+Canonical term	Notation	Aliases to avoid
+input count	n	binary input length
+binary input length	|I|	input count
+discrepancy	absolute signed sum	approximation ratio
+number balancing problem (subset balancing)	z in {-1,0,1}^n nonzero	full partition
+full partition	every sign in {-1,1}	subset balancing
+prefix rule	Definition 3	largest differencing
+prefix rule with forced first round	two nonempty subsets, 1/(b(n)-1)	full partition
+binary partition count	b(m)	number of subsets
+sorted differences	g_j	original values
+largest differencing	LD(a)	prefix rule
+optimal full discrepancy	OPT(a)	best subset discrepancy
+maximum input	X	total
+large value	in Section 2 at least D	largest value
+precision parameter	ell	number of halvings
+integer parameter	h	precision parameter
+integer inputs	y_i	original inputs
+ternary relation	nonzero ternary vector z with sum z_i y_i = 0	representation
+row	C	list of indices only
+representation	integer column x with Cx=y	ternary relation
+ternary representation	representation with entries in {-1,0,1}	nonzero relation
+representation test	Proposition 6	membership oracle
+greedy scan	Section 3	filter
+retained row	entries kept by one scan	basis
+reference row	A	master row
+reference row length	d	width
+number of other rows	m	input count n
+representation matrices	M,N	inverses
+extended row	[C | 0]	padded basis
+auxiliary zeros	d extra zero entries	dummy inputs
+integer matrix	W	representation matrix M
+entry bound	D in Section 4	coefficient bound B
+target	t in Z^d	integer input y
+target radius	3^p	coefficient bound
+coefficient bound after halving	B	target radius
+number of ternary digits	p	step index
+step	g=3^j e_i	child request
+pair of matrices	U,V	reference row
+rounded vectors	bar u, bar v	answers u,v
+center	c=V(v−bar v)	step
+sum of centers	s	target
+number of pair differences	N in Section 5	matrix N
+rank bound	r in Section 6	block size
+block size	k in Section 6	rank bound
+kernel	K	coset
+particular solution	u in Section 6	selected vector
+selected vectors	f_i	kernel basis
+orthogonal projection	pi	lift
+solution before subtracting multiples	x_0	ternary solution
+rank	j	ambient dimension
+number of blocks	k in Section 7	block size
+list length	W in Section 7	number of blocks
+total input sum	R	maximum input
+list modulus	P	block size
+bucket counts	f_i,g_i	subset sums
+rounding scale	F	list length

@@ -1,0 +1,414 @@
+\clearpage
+\section{Representing integers on disjoint rows}\label{sec:rows}
+
+We first work with a list of positive integers $y_i$ of total less
+than $2^\ell$. A \emph{ternary relation} is a nonzero vector $z$ with
+entries in $\{-1,0,1\}$ satisfying $\sum_i z_i y_i=0$. Positivity
+forces both signs to occur. Section~\ref{sec:finish} will apply this
+construction to rounded pair differences.
+
+Fix integers $h\ge16$ and $h^3\le\ell\le h^4$. The polynomial-time
+case has $\ell=h^3$. Allowing larger $\ell$ will let us trade time for
+precision. A \emph{row} is a list of input integers viewed as a row
+vector. Rows are disjoint if they share no input index. A
+\emph{representation} of $y$ on $C$ is an integer column $x$ such that
+$Cx=y$. A ternary representation has entries in $\{-1,0,1\}$ and may be
+zero. A coefficient bound limits the absolute value of each entry.
+We break ties deterministically.
+
+\begin{proposition}[Representation test]\label{prop:test}
+Given a row $C$ of at most $\ell$ positive integers of total less than
+$2^\ell$ and an integer $0<y<2^\ell$, a deterministic algorithm takes
+$2^{O(\ell\log h/h^2)}$ time and either returns a representation of $y$
+with coefficient bound $2^{32h}$ or reports \textup{FAIL}.
+If a ternary representation exists, the algorithm succeeds.
+\end{proposition}
+
+Theorem~\ref{thm:main} uses both outcomes of Proposition~\ref{prop:test}.
+Failure lets us append a new entry to a row while keeping all its
+subset sums distinct. Success gives coefficients whose bound we can
+reduce to one in $O(h)$ halvings. We prove the proposition in
+Section~\ref{sec:test}.
+
+\subsection*{A greedy scan}
+Start with the empty row. Test each input on the row retained so far.
+On failure append it to the row. On success save the representation
+and leave the input out of the row.
+
+\begin{lemma}\label{lem:rows}
+From $\ell(\ell+1)m$ positive integers of total less than $2^\ell$,
+$m\ge1$, repeated scans select a nonempty reference row $A$ and $m$
+other rows, all disjoint and of length at most $\ell$. For each of the
+$m$ rows $C$ we obtain integer matrices $M,N$ with coefficient bound
+$2^{32h}$ such that
+\[
+ CM=A\qquad\text{and}\qquad AN=C .
+\]
+\end{lemma}
+\begin{proof}
+We first bound the number of entries retained by any one scan.
+\begin{claim}[Row length]\label{cl:scan}
+Every retained row has at most $\ell$ entries.
+\end{claim}
+\begin{claimproof}
+If two different subsets have the same sum, cancel their common indices.
+Isolate the last remaining entry. It equals a signed sum of earlier
+entries, so the test of Proposition~\ref{prop:test} would have succeeded
+on it. This contradicts retention. All subset sums lie in
+$\{0,\ldots,2^\ell-1\}$. A row of length $\ell+1$ would have
+$2^{\ell+1}$ distinct subset sums. This rules out the first excess
+entry, so every test is within the length limit.
+\end{claimproof}
+\newpage
+Run $(\ell+1)m$ scans, removing only the retained row after each scan.
+Claim~\ref{cl:scan} ensures enough inputs remain for each scan. Its first
+entry is retained since a positive integer has no representation on the
+empty row. Each entry of a later row passed the test on a prefix of each
+earlier row. Extend the saved representations by zeros.
+
+\begin{claim}[The reverse scan]\label{cl:reverse}
+There are $m$ consecutive rows and a nonempty reference row $A$ taken
+from later rows such that $A$ represents every entry of these $m$ rows.
+\end{claim}
+\begin{claimproof}
+Scan the concatenated rows in reverse row order. Mark a row if this
+scan retains any of its entries. At most $\ell$ rows are marked by
+Claim~\ref{cl:scan}. Partition the rows into $\ell+1$ blocks of $m$ rows.
+Some block has no mark. Take $A$ to be the entries retained before
+reaching it. The first entry in the reverse scan belongs to $A$, and
+$A$ stays fixed throughout the block. The test therefore returned a
+representation on $A$ for every entry of that block.
+\end{claimproof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=.68cm,>=Latex,font=\small]
+\foreach \x in {0,...,11}{
+ \ifnum\x>2 \ifnum\x<6
+ \fill[blue!9] (\x,0) rectangle ++(.86,.64);
+ \fi\fi
+ \draw[gray!65] (\x,0) rectangle ++(.86,.64);}
+\foreach \x in {3,6,9} {\draw[gray!65,densely dotted] (\x-.07,-.15)--++(0,1);}
+\foreach \x in {1,7,11} {\fill[blue!60!black] (\x+.43,.32) circle (2.1pt);}
+\node at (4.43,.32) {$C$};
+\draw[->] (.12,1.08)--(11.76,1.08) node[midway,fill=white]{forward order};
+\draw[->,blue!60!black] (11.76,-.55)--(6.05,-.55) node[midway,fill=white]{reverse scan builds $A$};
+\draw[->,blue!60!black] (5.82,-.55)--(3,-.55) node[midway,fill=white]{$A$ fixed};
+\end{tikzpicture}
+\caption{Four blocks are shown schematically. A dot marks a row that contributes to the reverse scan. The reference row stays fixed throughout the shaded block.}
+\end{figure}
+
+For each row $C$ in the block the reverse scan supplies $N$ with
+$AN=C$. Since every entry of $A$ came later in forward order,
+the forward scans supply $M$ with $CM=A$. Both coefficient
+bounds follow from Proposition~\ref{prop:test}.
+\end{proof}
+
+\section{Halving the coefficient bound}\label{sec:halve}
+
+We want to represent the first entry of $A$ on the other rows with
+ternary coefficients. Lemma~\ref{lem:rows} already gives one representation on
+each $C$, but its coefficients can be large. Halving them and rounding
+introduces errors. To correct those errors we need a common set of
+integer coordinates for all rows.
+
+Write $d=|A|$. For each $C$, the matrices $M,N$ of Lemma~\ref{lem:rows}
+have sizes $|C|\times d$ and $d\times |C|$, respectively. Append $d$
+auxiliary zeros to $C$ and set $W=[\,N\mid I_d-NM\,]$. Then
+\[
+ AW=[\,C\mid 0\,]
+ \qquad\text{and}\qquad
+ W\begin{bmatrix}M\\I_d\end{bmatrix}=I_d\quad\text{over }\Z .
+\]
+Indeed, $ANM=CM=A$, and the second product is $NM+(I_d-NM)$.
+Thus a solution of $Wx=t$ represents $At$ on the extended row.
+We already have one solution for every integer target $t$, namely
+$x=\stacked t$. For $t=e_1$, the first coordinate vector,
+this represents the desired entry.
+
+For example, take $A=(2,3)$, $C=(1)$, $M=(2,3)$ and
+$N=(-1,1)^\mathsf{T}$. Both representations are exact, yet $NM$
+has rank one. With the auxiliary zeros,
+$W=\left[\begin{smallmatrix}-1&3&3\\1&-2&-2\end{smallmatrix}\right]$.
+Its first column represents $1$ on $A$. Its other columns represent
+zero and make $W\stacked=I_2$ possible.
+
+We combine rows on disjoint inputs by concatenating their matrices.
+At each stage we want to solve $Wx=t$ over the integers for the same
+targets with a smaller coefficient bound. We say $W$ \emph{realizes} $t$
+with bound $B$ if some integer vector $x$ satisfies $Wx=t$ and
+$\norm x_\infty=\max_i|x_i|\le B$.
+
+\newpage
+\begin{lemma}[Halving]\label{lem:halve}
+Let $d,D,B,p$ be positive integers with $p\ge2$ and $18d^2pD\le3^p$.
+Consider $6dp$ integer matrices with $d$ rows and entries of magnitude
+at most $D$. Suppose that for each matrix we have an algorithm that, for
+every $t\in\Z^d$ with $\norm t_\infty\le3^p$, returns a coefficient vector
+of bound $2B$ realizing $t$.
+For their concatenation we can realize the same targets with coefficient
+bound $B$ using one call per matrix and polynomial additional time.
+\end{lemma}
+
+\begin{proof}
+We use a pair of matrices for each ternary digit. Two calls give three
+possible images, spaced exactly one digit apart. After all calls we
+choose the digits that give the requested target. First we bound the
+rounding error independently of the number of columns.
+
+\begin{claim}[Rounding]\label{cl:round}
+For a matrix $U$ in the lemma and any integer vector $u$ with
+$\norm{u}_\infty\le2B$, we can round $u/2$
+to an integer vector $\bar u$ in polynomial time so that
+\[
+ \norm{U\bar u-Uu/2}_\infty\le dD,\qquad
+ \max\{\norm{\bar u}_\infty,\norm{\bar u-u}_\infty\}\le B .
+\]
+\end{claim}
+\begin{claimproof}
+Keep each coordinate between the floor and ceiling of its initial value
+in $u/2$. While more than $d$ coordinates are fractional, choose $d+1$
+of them. Their columns are dependent. Move along a nonzero dependence
+until the first coordinate reaches an endpoint. This fixes at least one
+coordinate while preserving the image under $U$. Round the last at most
+$d$ fractional coordinates to endpoints. Each changes any image coordinate
+by at most $D$. Both $\bar u$ and $\bar u-u$ obey the coefficient bound
+since they round $u/2$ and $-u/2$, respectively.
+
+For exact arithmetic, express a dependent column in a maximal independent
+set. Clearing denominators by Cramer's rule gives an integral dependence
+with entries of magnitude at most $d!D^d$. For a zero column take a unit
+vector. Each move multiplies a common denominator by at most this bound,
+since we divide the distance to the first endpoint by the corresponding
+nonzero dependence entry. There are at most as many moves as columns,
+so bit lengths remain polynomial.
+\end{claimproof}
+
+\begin{claim}[Three choices]\label{cl:three}
+For a step $g=3^j e_i$, where $e_i$ is the $i$th coordinate vector and
+$0\le j<p$, a pair of matrices $U,V$ can
+realize $c-g,c,c+g$ with bound $B$ for a common center $c$ satisfying
+$\norm c_\infty\le 3dD/2$. One call per matrix suffices for all three choices.
+\end{claim}
+\begin{claimproof}
+Request $Uu=2g$ and round $u/2$ by Claim~\ref{cl:round}. Ask $V$ to
+represent the rounding error, so $Vv=U\bar u-g$. Both requests are legal
+since $2\cdot3^{p-1}<3^p$ and $dD\le3^p$.
+Round $v/2$ in the same way and put $c=V(v-\bar v)$. Then
+$\norm c_\infty\le\norm{Vv}_\infty/2+dD\le3dD/2$.
+The two rounding bounds give the coefficient bound in all three columns.
+\[
+\begin{array}{c|ccc}
+\text{digit}&-1&0&+1\\ \hline
+\text{coefficients on }U&\bar u-u&0&\bar u\\
+\text{coefficients on }V&-\bar v&v-\bar v&-\bar v\\ \hline
+\text{image}&c-g&c&c+g
+\end{array}
+\]
+For example, the last image equals $U\bar u-V\bar v=g+V(v-\bar v)$.
+\end{claimproof}
+
+\newpage
+For a numerical example, take $d=B=1$, $D=4$, $p=6$ and $g=3$.
+Let $U$ start with $(2,4)$ and give both matrices $3^p$ unit columns
+so that they can realize every target. Suppressing unused columns, let
+$u=(1,1)^\mathsf{T}$. Starting from $(1/2,1/2)$ and moving along $(-2,1)$
+gives $(0,3/4)$, which rounds to $\bar u=(0,1)^\mathsf{T}$. The error is
+$4-3=1$. Using a unit column in $V$ with $v=1$ and $\bar v=0$ gives
+$c=1$ and the three images $-2,1,4$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=1cm,>=Latex,font=\small]
+\draw[gray!65,->] (-4.2,0)--(4.2,0);
+\foreach \x/\point/\sign in {-3/{c-g=-2}/{-1},0/{c=1}/{0},3/{c+g=4}/{+1}}{
+ \fill[blue!55!black] (\x,0) circle (2pt);
+ \node[above=2pt] at (\x,0) {$\point$};
+ \node[below=2pt] at (\x,0) {$\sign$};}
+\end{tikzpicture}
+\caption{Rounding fixes the center. Choosing a digit moves the image by $-g$, $0$ or $g$.}
+\end{figure}
+
+\begin{claim}[Choosing the digits]\label{cl:digits}
+Three pairs per step suffice to realize every target in the lemma.
+\end{claim}
+\begin{claimproof}
+Use Claim~\ref{cl:three} on three fresh pairs for each of the $dp$ steps.
+Let $s$ be the sum of the $3dp$ centers. We know $s$ before choosing any
+digit. The hypothesis on $p$ gives
+\[
+  \norm{s}_\infty\le(3dp)(3dD/2)\le3^p/4,\qquad
+  \norm{t-s}_\infty\le 5\cdot3^p/4\le 3(3^p-1)/2.
+\]
+Each coordinate of $t-s$ is therefore a sum of three integers of magnitude
+at most $(3^p-1)/2$. Take as much as possible with the correct sign in
+each summand.
+
+Each such integer has $p$ balanced ternary digits. Subtract the unique
+digit in $\{-1,0,1\}$ congruent to it modulo three and divide by three.
+The quotient has magnitude at most $\floor{(3^p+1)/6}=(3^{p-1}-1)/2$.
+Repeat until zero. For each coordinate use one pair per digit of each
+summand. The images now sum to $s+(t-s)=t$.
+\end{claimproof}
+
+These $3dp$ pairs use each matrix once. All digit choices use the answers
+already obtained, so the remaining work is polynomial.
+\end{proof}
+
+\subsection*{How many halvings do we need?}
+
+For the rows supplied by Lemma~\ref{lem:rows}, take $D$ to be the largest
+absolute entry of any $W$. Choose the smallest $p\ge2$ with
+$18d^2pD\le3^p$. To see why $p=O(h)$, note that $d\le \ell\le h^4$.
+Each entry of $NM$ sums at most $\ell$ products of two coefficients from
+Proposition~\ref{prop:test}, so $D\le1+\ell\cdot 2^{O(h)}=2^{O(h)}$.
+Thus $18d^2D=2^{O(h)}$, while $3^p/p\ge 2^p$ for $p\ge2$ by induction.
+We can find $p$ by testing successive integers.
+
+For all targets with $\norm t_\infty\le3^p$, the initial solution
+$\stacked t$ has coefficient bound $2^{O(h)}$. To get an explicit
+bound, sum the absolute values in each row of each $\stacked$.
+Each sum has at most $\ell$ terms, each bounded by $2^{O(h)}$.
+Multiply the largest sum by $3^p$ and round up to a power of two.
+This bound takes $O(h)$ halvings to reach one. The algorithm uses
+the actual rows throughout.
+
+\clearpage
+\section{From integer sums to subset balancing}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We first give a uniform bound for an integer list of length $N$. Here $N$ denotes the list length, replacing the matrix notation of the preceding sections.
+A single attempt with parameters $h,\ell$ either returns a ternary
+relation or reports insufficient inputs.
+\begin{claim}[Combining the rows]\label{cl:tree}
+There is an absolute constant $c_0\ge1$ such that for $h\ge16$,
+$h^3\le\ell\le h^4$ and positive integers of total less than $2^\ell$,
+the attempt succeeds whenever $N\ge h^{c_0 h}$. It takes time
+$2^{O(\ell\log h/h^2)}\operatorname{poly}(N)$, even on failure.
+\end{claim}
+\begin{claimproof}
+Set $m=\floor{N/(\ell(\ell+1))}$. If $m=0$, this attempt fails.
+Apply Lemma~\ref{lem:rows} to the first $\ell(\ell+1)m$ integers.
+Compute $p$ and the initial bound as in Section~\ref{sec:halve}.
+
+Use a tree with $6dp$ children per internal node and one level of
+internal nodes for each halving. Starting at one, multiply by $6dp$ per
+level to count the leaves. If the count exceeds $m$, this attempt fails.
+Give each leaf the matrix $W$ of a distinct row. Give each internal
+node the concatenation of its children's matrices. The entry bound
+$D$ stays fixed. Lemma~\ref{lem:halve} halves the coefficient bound at
+each level, preserving every target with $\norm t_\infty\le3^p$.
+Hence the bound at the root is one.
+
+Request $e_1$ at the root. Multiplication by $A$ shows that the leaf
+coefficients represent the first entry of $A$. Drop the auxiliary
+zeros, assign $-1$ to that entry of $A$, and set all unused coefficients
+to zero. Disjointness guarantees a nonzero ternary relation.
+
+The branching factor $6dp$ is $O(h^5)$, and the height is $O(h)$.
+Thus $h^{O(h)}$ leaves suffice. The extra factor $\ell(\ell+1)$ of
+Lemma~\ref{lem:rows} preserves this bound. The scans use at most
+$N(N+1)$ tests. Count the leaves before building the tree. A tree
+actually built has $O(N)$ nodes, each visited once. All other work
+is polynomial in $N$ and $h$.
+\end{claimproof}
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+\foreach \x/\lab in {0/{leaves},4/{one level up},8/{root}}{
+  \node[anchor=north] at (\x,-.26) {\lab};}
+\foreach \yy in {-.25,0,.25} {
+ \draw[gray!65] (.55,\yy) -- (2.1,0);}
+\node[fill=white] at (0,0) {$2B$};
+\draw[->] (2.1,0)--(3.55,0);
+\node at (4,0) {$B$};
+\draw[->] (4.45,0)--(7.5,0) node[midway,fill=white] {$\cdots$};
+\node[blue!55!black] at (8,0) {$1$};
+\end{tikzpicture}
+\caption{A parent combines $6dp$ children to halve the bound. Only three children are shown.}
+\end{figure}
+
+\paragraph{Why a tree suffices.}
+At each internal node the request to the second child of a pair
+depends on the answer from the first child. The choice of digits
+comes later and uses the stored vectors. No child is revisited.
+For example, with two levels of halving a root target uses exactly
+$(6dp)^2$ leaf requests, even though the root can realize every
+integer target in the box.
+
+\clearpage
+\begin{claim}[Choosing the parameters]\label{cl:precision}
+For a list of $N$ rationals $x_i\in[0,1]$, a successful attempt with
+$h=\Theta(\log N/\log\log N)$ and $\ell=h^3$ can be found in
+polynomial time for large $N$, giving discrepancy at most $2N^2/2^\ell$.
+\end{claim}
+\begin{claimproof}
+Try the integers $h\ge16$ with $h^h\le N$ in decreasing order.
+In each attempt set $\ell=h^3$ and $y_i=\floor{2^\ell x_i/(2N)}$.
+A zero gives a unit vector. Otherwise the total is at most $2^{\ell-1}$,
+so apply Claim~\ref{cl:tree}. On success, return the relation. On
+failure, continue. For small $N$ where every attempt fails, return
+a unit vector.
+
+Each attempt costs polynomial time as $h^{O(h)}=N^{O(1)}$, including
+polynomial work in the binary input length to compute the floors. There
+are $O(\log N)$ attempts. The largest candidate is
+$O(\log N/\log\log N)$, since either $h\le\sqrt{\log N}$ or
+$\log h\ge(\log\log N)/2$. The candidate
+$h=\floor{\log N/(c_0\log\log N)}$ satisfies $c_0h\log h\le\log N$.
+It succeeds for large $N$ if no larger candidate has succeeded.
+The algorithm need not know $c_0$.
+
+Each $x_i$ differs from $(2N/2^\ell)y_i$ by less than $2N/2^\ell$.
+The relation cancels all $y_i$, giving the asserted bound.
+\end{claimproof}
+
+Pair the original inputs in any fixed order, leaving one unused if
+needed. Apply Claim~\ref{cl:precision} to the $N=\floor{n/2}$ absolute
+differences $x_i$. Within each pair orient the difference from smaller
+to larger, breaking ties by index. For a nonzero coefficient on $x_i$,
+give that coefficient to the larger member and its opposite to the
+smaller. Give all remaining indices zero. The two signs occur equally
+often and at least once. The discrepancy is unchanged. Since
+$\log N=O(h\log h)$, the bound $2N^2/2^{h^3}$ proves the theorem.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.63cm,>=Latex,font=\small]
+\foreach \i/\v in {0/1,1/4,2/5}{
+  \node[draw=gray!65,rounded corners=2pt] (a\i) at (\i*3,1) {$\v$};}
+\node at (1.5,1) {$+$};
+\node at (4.5,1) {$=$};
+\foreach \i/\v in {0/{.1,\,.2},1/{.2,\,.6},2/{.3,\,.8}}{
+  \node[fill=blue!7,rounded corners=2pt] (b\i) at (\i*3,-.45) {$\v$};
+  \draw[gray!75,->] (b\i)--(a\i);}
+\node[anchor=west] at (7.2,1) {differences in tenths};
+\node[anchor=west] at (7.2,-.45) {input pairs};
+\end{tikzpicture}
+\caption{A relation on three pair differences. Lifting gives $0.2+0.6+0.3=0.1+0.2+0.8$,
+using six distinct indices.}
+\end{figure}
+\begin{corollary}\label{cor:cubic}
+For every fixed $C>0$, the subsets in Theorem~\ref{thm:main} can be found with
+discrepancy at most $2^{-C\log^3 n}$ in deterministic time
+$n^{O_C((\log\log n)^3)}\operatorname{poly}(|I|)$ for large $n$.
+\end{corollary}
+\begin{proof}
+Choose an integer $J>C+1$ and fix $\ell=J\ceil{\log n}^3$ throughout
+the search in Claim~\ref{cl:precision}. Skip candidates outside
+$h^3\le\ell\le h^4$. The guaranteed candidate still satisfies these
+inequalities for large $n$. All attempts up to success have
+$h=\Theta(\log n/\log\log n)$, so
+$\ell\log h/h^2=O_C(\log n\,(\log\log n)^3)$.
+Claim~\ref{cl:tree} gives the running time and $2N^2/2^\ell\le
+2^{-C\log^3 n}$ gives the discrepancy. Integer bit lengths suffice
+to evaluate the ceiling of the logarithm and the search conditions.
+\end{proof}
+
+\paragraph{Where the loss occurs.}
+With the stated search cap $h^h\le N$, charging the full exponent
+$\ell\log h/h^2$ in Claim~\ref{cl:tree} gives a polynomial estimate
+only when $\ell=O((\log n/\log\log n)^3)$. Indeed, $h^2/\log h$
+increases for $h\ge16$, so substitute the largest candidate. This
+calculation describes the estimate used in the proof. It gives no
+running-time lower bound.

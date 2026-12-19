@@ -1,0 +1,158 @@
+\clearpage
+\section{Proof of Proposition~\ref{prop:test}}\label{sec:test}
+
+A lattice of rank $j$ consists of all integer combinations of $j$
+linearly independent basis vectors. A shortest vector minimizes Euclidean
+length among nonzero lattice vectors. A closest vector minimizes distance
+to a given target. An approximation factor multiplies the corresponding
+minimum. We use the following deterministic algorithms. Running times
+include a polynomial factor in the binary input length. Scaling a rational
+basis and target together clears denominators. For a target outside
+the span, first project it onto the span. The orthogonal squared
+distance adds the same nonnegative constant for each candidate, so
+this preserves any factor at least one.
+
+\begin{itemize}
+\item Kannan and Bachem~\cite{kb} compute the Hermite normal form of
+a nonsingular integer matrix in polynomial time, including the column
+transformation. We use the lower triangular convention. The transformation
+has determinant $\pm1$, so it preserves the integer span of the columns.
+
+\item Micciancio and Voulgaris~\cite{mv} find a shortest vector exactly
+in time $2^{O(j)}$ in rank $j$.
+
+\item For $k\ge2$, $j\ge2k$ and $k$ dividing $j$, slide reduction of Gama and
+Nguyen~\cite{gn} with slack one approximates a shortest vector within
+$(2k)^{(j-k)/(k-1)}$. It uses polynomial work and polynomially many
+exact shortest vector calls in ranks at most $k$. We have rounded up
+the base of the factor in~\cite[Theorem~3.4]{lw}, which is $\sqrt2$
+times the Hermite constant in rank $k$.
+
+To see why the Hermite constant is at most $k$, consider any rank-$k$
+lattice. Its fundamental volume is the volume of the parallelepiped
+spanned by a basis. A cube in the span of slightly larger volume contains
+two distinct points congruent modulo the lattice. Indeed, translate the
+pieces of the cube into one fundamental parallelepiped, where they must
+overlap. The difference is a nonzero lattice vector of length at most
+$\sqrt k$ times the side length. Letting the volume of the cube decrease
+to the fundamental volume bounds the squared shortest length divided by
+the fundamental volume to the power $2/k$ by $k$, as required.
+
+\item The reduction of Dubey and Holenstein~\cite{dh} converts a shortest
+vector algorithm with factor $\alpha$ to a closest vector algorithm with
+factor $\sqrt j\,\alpha^2$ in rank $j$. It uses polynomial work and
+polynomially many calls in ranks at most $j+1$. The recursive projection
+decreases the rank. The distance test adds one target column in one
+new coordinate, so at most one extra dimension is needed. If the target
+belongs to the lattice return it directly.
+\end{itemize}
+
+For a rectangular integer matrix, we need bases of its integer image
+and kernel, together with a way to lift an image vector to a preimage.
+Take a maximal independent set of rows, complete it to a square matrix
+with coordinate rows, and compute its lower triangular column form.
+Apply the same column transformation to the full original matrix.
+The first columns, up to its rank, are independent. All later columns
+vanish on the chosen rows and hence everywhere. The nonzero columns
+therefore form an image basis. The transformation columns corresponding
+to zeros form a kernel basis because the transformation is invertible
+over $\Z$. Solving in the image basis and applying the transformation
+also gives the desired lift.
+
+\begin{proof}[Proof of Proposition~\ref{prop:test}]
+For the empty row report failure. Otherwise use the normal form
+procedure to find a particular solution $u$ of $Cx=y$, or report
+failure if no solution exists. It also gives a basis of
+$K=\{x\in\Z^{|C|}:Cx=0\}$. The solutions form $u+K$. Since $C$
+is nonzero, $K$ has rank $|C|-1$. We will find short directions
+in $K$ until the remaining dimension is small.
+
+\clearpage
+\begin{claim}[Approximation in low rank]\label{cl:rank}
+Put $r=\ceil{\ell/h}$. In time $2^{O(\ell\log h/h^2)}$ up to polynomial
+factors, the published algorithms above give a shortest vector
+approximation within $2^{10h}$ in ranks $1$ to $r$ and a closest vector
+approximation within $h^2\,2^{20h}$ in ranks $1$ to $r-1$.
+\end{claim}
+\begin{claimproof}
+Set $k=\ceil{\ell/h^2}\ceil{\log h}$. Solve exactly up to rank $k$
+for a shortest vector. Otherwise pad to the least multiple of $k$
+by adding orthogonal axes of integer length exceeding $2^{10h}$
+times the sum of absolute basis entries. At padded rank $j<r+k$
+the slide reduction factor satisfies
+\[
+ (2k)^{(j-k)/(k-1)}\le (2k)^{r/(k-1)}\le 2^{10h}.
+\]
+Indeed, $r\le h\ceil{\ell/h^2}$, $k-1\ge k/2$, and
+$\log(2k)\le4\log h$ since $\ell\le h^4$. Any vector using an added
+axis is too long to be returned. Exact calls cost $2^{O(k)}$ time
+up to polynomial factors. Dubey and Holenstein give the closest
+vector bound with room for the extra dimension, since $r\le h^3$.
+\end{claimproof}
+
+\begin{claim}[Reducing the rank]\label{cl:kernel}
+We can select independent $f_i\in K$ of length at most $h^2 2^{11h}$
+until their span has codimension at most $r$ in $\mathbb R^{|C|}$.
+\end{claim}
+\begin{claimproof}
+Start with the empty list. While the codimension is at least $r+1$,
+choose $r+1$ coordinate vectors independent modulo the current span.
+This is possible by elimination since the coordinate vectors span the
+space. On these coordinates the $(2^h+1)^{r+1}$ points of
+$\{0,\ldots,2^h\}^{r+1}$ give integer sums in $[0,2^{\ell+h})$.
+There are more points than sums since $h(r+1)\ge\ell+h$.
+Their difference for a colliding pair has length at most
+$\sqrt{r+1}\,2^h\le h^2 2^h$. The restricted kernel has rank $r$.
+Use Claim~\ref{cl:rank} on its basis to find a nonzero vector within
+the claimed bound. Extend it by zeros and append it to the list.
+The choice of coordinates guarantees independence.
+\end{claimproof}
+
+\begin{claim}[Recovery]\label{cl:lift}
+If a ternary representation exists, the following algorithm finds a
+representation with coefficient bound $2^{32h}$.
+\end{claim}
+\begin{claimproof}
+Let $\pi$ project orthogonally away from the selected vectors.
+This rational map takes a kernel basis to vectors with a common
+denominator, so $\pi K$ is discrete. Its rank is
+$\min\{|C|,r\}-1$, since the projected-away span lies in the span of
+$K$. Use Claim~\ref{cl:rank} to approximate a closest vector to
+$-\pi u$ in $\pi K$, taking zero in rank zero. Lift the answer to
+$K$ and add $u$ to obtain $x_0$. If $u+w$ is ternary with $w\in K$,
+then $\pi w$ lies within $\sqrt{|C|}\le h^2$ of $-\pi u$. Hence
+$\norm{\pi x_0}_2\le h^4 2^{20h}$.
+
+Write $x_0=\pi x_0+\sum_i c_i f_i$. Subtract
+$\sum_i\floor{c_i+\tfrac12}f_i$ to get $x$. This preserves $Cx=y$.
+There are at most $h^4$ remaining multiples, each with coefficient
+of magnitude at most $1/2$. Therefore
+\[
+ \norm x_\infty\le\norm x_2\le
+ h^4\,2^{20h}+\tfrac12 h^6\,2^{11h}\le 2^{32h}. \qedhere
+\]
+\end{claimproof}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.81cm,>=Latex,font=\small]
+\draw[gray!65,->] (-.15,0)--(5.3,0);
+\draw[gray!65,->] (0,-.17)--(0,1.52);
+\draw[densely dotted,gray] (4.4,1.1)--(0,1.1);
+\draw[->,blue!60!black] (4.4,1.1)--(.92,1.1) node[midway,above] {$-\sum_i\lfloor c_i+\tfrac12\rfloor f_i$};
+\fill (4.4,1.1) circle (1.8pt) node[right] {$x_0$};
+\fill[blue!60!black] (.92,1.1) circle (1.8pt) node[above] {$x$};
+\fill (0,1.1) circle (1.8pt) node[left] {$\pi x_0$};
+\node at (2.65,-.25) {span of the selected vectors};
+\end{tikzpicture}
+\caption{Subtracting integer combinations of the selected vectors keeps the projection fixed.}
+\end{figure}
+
+Return $x$ if $\norm x_\infty\le 2^{32h}$ and report failure otherwise, as justified by Claim~\ref{cl:lift}.
+
+The $f_i$ have polynomial bit length in $h$. Compute $\pi$ once by solving
+the Gram system for these vectors, taking the identity for an empty list.
+Cramer's rule gives polynomial bit length. Project a basis of $K$, clear
+denominators and use the normal form procedure to get a basis of $\pi K$
+with lifts. All $O(h^4)$ calls to Claim~\ref{cl:rank} have polynomial input
+length in $h$, so the total time is $2^{O(\ell\log h/h^2)}$.
+\end{proof}

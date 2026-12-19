@@ -1,0 +1,13 @@
+{
+  "exhaustive_forced_trees": 47,
+  "exhaustive_prefix_trees": 48,
+  "grid_cases": 213272,
+  "integer_multisets": 125969,
+  "largest_extremizers": 1248,
+  "nonempty_extremizers": 1023,
+  "nonempty_multisets": 125961,
+  "partition_numbers": 1025,
+  "perfect_inputs": 58203,
+  "prefix_extremizers": 1024,
+  "rational_lists": 1100
+}

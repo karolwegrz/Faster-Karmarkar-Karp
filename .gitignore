@@ -1,0 +1,10 @@
+/paper/build/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz

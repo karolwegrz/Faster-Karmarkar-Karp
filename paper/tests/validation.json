@@ -1,0 +1,32 @@
+{
+  "counts": {
+    "child_requests": 22266,
+    "complete_tree_requests": 112,
+    "complete_tree_requests_with_shifts": 7,
+    "dependence_steps": 5501,
+    "final_halving_nodes": 131,
+    "first_block_touched": 3,
+    "full_hypothesis_shift_requests": 3,
+    "greedy_scans": 10458,
+    "halving_nodes": 1513,
+    "mixed_nodes": 48,
+    "multidimensional_nonzero_centers": 1530,
+    "nodes_with_nonzero_total_drift": 134,
+    "nonzero_auxiliary_coefficients_dropped": 372,
+    "nonzero_centers": 2081,
+    "nonzero_padding_matrices": 172,
+    "nonzero_second_requests": 2824,
+    "nonzero_ternary_relations": 4,
+    "progressions": 11133,
+    "reverse_prefix_truncated": 3,
+    "roundings_of_nonzero_images": 13957,
+    "roundings_with_final_fraction": 6483,
+    "row_instances": 82,
+    "ternary_expansions": 3264,
+    "tree_instances": 4,
+    "verified_row_pairs": 568
+  },
+  "result": "pass",
+  "scope": "Exact three-choice checks with bounded integer tables and verified local tree bounds. No lattice calls.",
+  "seed": 20261217
+}
