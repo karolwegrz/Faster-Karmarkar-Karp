@@ -1,0 +1,536 @@
+\clearpage
+\section{A computable hardness threshold}\label{sec:hardness}
+
+Theorem~\ref{thm:main} attains $\Omega(\bs)$ bits of precision in polynomial
+time, which is $\log^{3-\varepsilon}n$ bits for every fixed $\varepsilon>0$ and
+falls short of $\log^3 n$ by the factor $(\log\log n)^3$. This section bounds
+the attainable precision from the other side. Vafa and Vaikuntanathan~\cite{vv}
+exclude polynomial time for Gaussian number partitioning at
+$\log^{3+\varepsilon}n$ bits for every fixed $\varepsilon>0$, under their
+subexponential lattice assumption. Under the same assumption in the bit model we
+exhibit one polynomial-time computable precision $B(n)$ with
+\[
+  \log^3 n=o(B(n)),\qquad B(n)=o(\log^{3+\varepsilon}n)
+  \quad\text{for every fixed }\varepsilon>0,
+\]
+at which even nonzero ternary answers are hard on random dyadic, uniform and
+Gaussian inputs. The symbol $B$ is unrelated to the binary partition function
+$b$ of Section~\ref{sec:bounds}. The two sides leave the cubic exponent itself
+open from both directions: Theorem~\ref{thm:main} stops a factor
+$(\log\log n)^3$ below $\log^3 n$, and Theorem~\ref{thm:hard} starts a
+diverging factor above it.
+
+Throughout this section $\log=\log_2$, precision is measured in bits, and we
+write $|I|$ for the binary length of the original input of a lattice problem.
+Set
+\[
+  w=\max(2,\floor{\log n}),\qquad p=w^5 .
+\]
+A \emph{random dyadic} input has independent coordinates uniform on
+$\{0,1,\ldots,2^p-1\}/2^p$. \emph{Uniform} and \emph{Gaussian} inputs have
+independent coordinates uniform on $[0,1)$ and standard normal. We supply $n$
+and write dyadics explicitly. For real inputs we use signed binary for the floor
+and successive fractional bits, with trailing zeros at dyadic endpoints. Reading
+a prefix costs at least its length. All machines are uniform and read at most
+one fair random bit per step. Time includes writing the answer. Malformed
+outputs fail. Requiring all signs to be nonzero gives number partitioning; a
+nonzero ternary answer is the weaker requirement, and the hidden index used to
+handle it below is the device of~\cite[Section 3.2]{vv}.
+
+\begin{theorem}\label{thm:hard}
+Use either Assumption~2 of Vafa and Vaikuntanathan~\cite{vv} with $\alpha=1/2$,
+or the restricted form of Hypothesis~2 of Bhati et al.~\cite{bhati} with
+$\alpha=1$, as stated in Section~\ref{sec:hyp}. For the chosen hypothesis there
+are nondecreasing positive integer functions $H,G$, computable in time
+polynomial in $w$, satisfying
+\[
+  H(w)\longrightarrow\infty,\qquad H(w)=w^{o(1)},\qquad G(w)=H(w)^{\alpha-o(1)} .
+\]
+Put $B(n)=2w^3H(w)$. There are disjoint intervals of integers $[N_j,M_j]$ with
+$\log M_j/\log N_j\to\infty$ such that the following holds for each fixed
+algorithm, each of the three input distributions, and each fixed $c>0$. For
+every sufficiently large $j$ and every $n\in[N_j,M_j]$, its probability of
+returning by time $n^{G(w)}$ a nonzero ternary vector with
+\[
+  \Bigl|\sum_i z_ix_i\Bigr|\le\sqrt n\,2^{-cB(n)}
+\]
+is less than $n^{-G(w)}$. Probability includes both input and coins.
+\end{theorem}
+
+In particular the worst-case polynomial-time guarantee $2^{-B(n)}$ is impossible
+on rationals in $[0,1]$ with constant success. Even on the dyadic inputs the
+desired precision is feasible, since $2^n>n2^p+1$ for large $n$ forces an exact
+collision of subset sums. Corollary~\ref{cor:hardpigeon} gives the
+corresponding bound for random sets of distinct positive integers, addressing
+the polynomial-time question of Bhati et al.~\cite[Section 8]{bhati}.
+
+The improvement in precision over the fixed-$\varepsilon$ statement is
+asymptotic. The theorem supplies an algorithm to compute $H$, with no simple
+upper rate such as $H(w)=O(\log w)$. It does not exclude discrepancy
+$2^{-C\log^3 n}$ for any fixed $C$, so it is consistent with
+Corollary~\ref{cor:cubic}, which attains that precision in time
+$n^{O_C((\log\log n)^3)}$. It is also consistent with Theorem~\ref{thm:main},
+whose precision $\Omega(\bs)$ is $o(\log^3 n)$. The ingredients are a reduction
+valid even for rare successes, a range of usable input sizes for each lattice
+dimension, and the delayed diagonalization method of Ladner~\cite{ladner}. The
+last step is general. It does not improve the dimension loss in the reduction.
+
+\subsection{Lattice hypotheses and the reduction}\label{sec:hyp}
+
+Let $L=B\Z^d$ for an invertible rational basis $B$. For a matrix $S$ of $d$
+independent columns in $L$, set $\norm S=\max_i\norm{S_i}_2$; its columns need
+only generate a sublattice. The last Euclidean successive minimum is
+$\lambda=\min_S\norm S$. At factor $\gamma$, the shortest independent vectors
+problem (SIVP) asks for such an $S$ with $\norm S\le\gamma\lambda$. Given a
+rational target $t$, guaranteed distance decoding (GDD) asks for a point of $L$
+within $\gamma\lambda$ of $t$. Write $\nu=\sup_{x\in\mathbb R^d}\operatorname{dist}(x,L)$.
+Given a rational $\theta>0$, the gap covering radius problem (GapCRP)
+distinguishes $\nu\le\theta$ from $\nu>\gamma\theta$. We use the randomized bit
+interpretation, requiring success at least $2/3$ on each promised input of every
+sufficiently large dimension. We allow a polynomial factor in the original input
+length $|I|$ in all dimension-based times.
+
+\begin{itemize}
+\item For $\alpha=1/2$ we use Assumption~2 of~\cite{vv}. For each fixed
+  $0<c<1/2$ the three problems at factor $2^{d^c}$ cannot all be solved in time
+  $2^{O(d^c)}\operatorname{poly}(|I|)$.
+\item For $\alpha=1$ we use the following restriction of Hypothesis~2
+  of~\cite[Section 3.2]{bhati}. For each fixed rational $0<\beta<1/2$ and each
+  fixed $0<\delta<1$, put $\ell=\ceil{d^\beta}$. There is no SIVP algorithm with
+  factor $2^{O(\ell)}$ and time
+  $2^{O((d/\ell)^{1-\delta})}\operatorname{poly}(|I|)$.
+\end{itemize}
+
+These are alternative hypotheses. We never take a dimension-dependent $\delta$
+or set $c=1/2$. We use the rational-input formulation throughout, without a
+unit-cost real-arithmetic oracle. Restricting the range in the second hypothesis
+matters: with the polynomial bit overhead, at $\ell=d$ the LLL
+algorithm~\cite{lll} already gives factor $2^{O(d)}$ in polynomial time.
+
+\paragraph{Incremental problem.}
+Following Micciancio and Regev~\cite{mr07}, given $B,S,t$ as above and a
+positive rational $r$ promised to exceed $\Gamma\lambda$, find $v\in L$ with
+$\norm{v-t}_2\le r+\norm S/8$. Such an answer can be verified without knowing
+$\lambda$. We will try many sizes and keep any verified answer. The scalar
+oracle will make several coordinates simultaneously close to integers.
+
+\begin{lemma}\label{lem:incremental}
+Let $n\ge d$ be sufficiently large, $k=\ceil{\log(64dn)}$, $P=2^k$ and
+$p\ge dk$. Let an algorithm on independent random $p$-bit dyadics $X_i$ return,
+in time $T$, a nonzero ternary $z$ with
+\[
+  \operatorname{dist}\Bigl(\sum_i z_iX_i,\;\Z\Bigr)\le 2^{-dk}
+\]
+with probability at least $\mu>0$. There is an incremental algorithm at factor
+$\Gamma=1024d^3n^2$ using one such call, succeeding with probability at least
+$\mu/(4n)$, in time $\operatorname{poly}(|I|,n,p,T)$. The algorithm is supplied
+with $T$ and always halts within the stated time, including outside the radius
+promise.
+\end{lemma}
+
+\begin{proof}
+Choose an integer $D$ such that $G_0=D^{-1}\Z^d$ contains $L$, $t$, every column
+of $S/2^p$, and all coordinate vectors scaled by $R=r/(8dn)$. A product of
+denominators suffices. Choose $J$ uniformly in $\{1,\ldots,n\}$. For each $i$
+independently, draw $Y_i$ uniformly from $G_0\cap[-R,R)^d$ and $V_i$ uniformly
+from a fixed set of representatives for $L/S\Z^d$. Put
+\[
+  U_i=Y_i+1_{i=J}\,t,\qquad
+  A_i=S^{-1}(V_i+U_i)\bmod\Z^d\in[0,1)^d .
+\]
+We compare the $A_i$ to independent uniform elements of the finite group
+$\mathcal A=S^{-1}G_0/\Z^d$.
+
+For fixed $J$ and $A_i=a$, each possible $Y_i$ lies in $Sa-1_{i=J}t+L$, and each
+such point in the box specifies a unique quotient class for $V_i$. Thus the
+probability of $a$ is proportional to the number of these points. Every
+translate of $L$ has covering radius at most $\rho=d\lambda/2$, by rounding in a
+system of $d$ independent vectors of length at most $\lambda$. Tiling by Voronoi
+cells of the translate bounds this count between $(2R-2\rho)^d/|\det B|$ and
+$(2R+2\rho)^d/|\det B|$. Indeed the cells centered in the box cover the box
+shrunk on each side by $\rho$ and lie in its expansion by $\rho$, up to null
+sets. As $\rho/R<1/(256dn)$, the joint mass of every $(J,A)$ is at least
+\[
+  \Bigl(\frac{1-\rho/R}{1+\rho/R}\Bigr)^{dn}>\frac12
+\]
+times its mass under independent uniform choices. This multiplicative comparison
+also applies to events of very small probability.
+
+Encode $\floor{PA_i^j}$ in exactly $k$ bits as block $j$ of $X_i$ for
+$j=1,\ldots,d$ in this order, then append $p-dk$ fresh uniform bits. Under
+uniform $A_i$, these blocks are independent and uniform. Indeed $\mathcal A$
+contains $(2^{-p}\Z/\Z)^d$ by the choice of $D$, and translation by multiples of
+$1/P$ permutes the equal boxes transitively. The reference experiment therefore
+has independent uniform $X_i$ and an independent $J$. Given a successful $z$, at
+least one of its coordinates is nonzero. Hence the actual probability of success
+and $z_J\ne0$ is at least $\mu/(2n)$.
+
+To decode, write $\{x\}=x-\floor x$. Since $A_i^j$ and $\{P^{j-1}X_i\}$ have the
+same first $k$ bits, their distance is at most $1/P$. Using integrality of $z$
+gives
+\[
+  \operatorname{dist}((Az)^j,\Z)\le n/P+P^{j-1}\operatorname{dist}\Bigl(\sum_i z_iX_i,\Z\Bigr)
+  \le(n+1)/P .
+\]
+This handles carries between blocks. Let $u\in\Z^d$ be coordinatewise nearest to
+$Az$. With $U,V,A$ denoting matrices of columns, return
+\[
+  v=z_J\bigl(Uz-S(Az-u)\bigr).
+\]
+Since $V+U-SA$ has columns in $S\Z^d$ and $V_i\in L$, we have $v\in L$. When
+$z_J\ne0$, its target contribution is $z_J^2t=t$ and
+\[
+  \norm{v-t}_2\le n\sqrt d\,R+\norm S\sqrt d\,(n+1)/P\le r/8+\norm S/32 .
+\]
+Figure~\ref{fig:blocks} illustrates the encoding.
+
+All discrete draws can be made exactly conditional on no abort. For a set of
+size $M$, reject values at least $M$ in $\ceil{\log M}$ random bits. Cap each
+draw at $\ceil{\log(8dn+8)}$ attempts. The at most $2dn+1$ such draws all
+succeed with probability at least $1/2$, independent of the accepted values. For
+quotient sampling, a triangular column Hermite basis of $(B^{-1}S)\Z^d$ gives
+representatives in the product of integer intervals from zero up to the
+corresponding diagonal entry excluded, mapped by $B$. Existence and uniqueness
+follow by reducing the coordinates from the last to the first for upper
+triangular form. Normal form and rational matrix operations take polynomial bit
+time~\cite{kb}. All denominators, box endpoints and interval sizes have
+polynomial bit length. The answer is checked for membership and distance, with
+failure allowed. This proves the claimed bound.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\lab in {0/{$A^1_i$},1/{$A^2_i$},2/{$\cdots$},3/{$A^j_i$},4/{$\cdots$},5/{$A^d_i$},6/{fresh bits}}{
+    \draw (\i*1.75,0) rectangle ++(1.75,.7);
+    \node at (\i*1.75+.875,.35) {\small\lab};
+  }
+  \node[left] at (0,.35) {$X_i$};
+  \draw[-{Latex[length=2mm]}] (3*1.75+.875,-.75) -- (3*1.75+.875,-.05);
+  \node[below] at (3*1.75+.875,-.75)
+    {\small first $k$ bits of $\{P^{\,j-1}X_i\}$};
+\end{tikzpicture}
+\caption{Each block stores the first $k$ bits of the indicated coordinate.
+Shifting $X_i$ exposes block $j$. Later digits affect this coordinate by at most
+$1/P$. Intermediate blocks are omitted.}
+\label{fig:blocks}
+\end{figure}
+
+\paragraph{From incremental answers to the three problems.}
+We record the overhead of the standard reductions~\cite{mr07,vv}. Suppose an
+incremental algorithm with known integer factor $\Gamma\ge1$ succeeds with
+probability at least $2/3$ whenever promised and otherwise returns only verified
+answers or failure. We obtain SIVP, GDD and GapCRP at factor $16\Gamma$ with
+polynomial overhead in $|I|$, $d$ and $\log\Gamma$. Calls have polynomial
+encoding length in these parameters. This also applies when the incremental
+algorithm tries many sizes, provided one size satisfies its promise and success
+guarantee.
+
+Indeed start at $S=B$, write $a=\norm S$, and target $a$ perpendicular to all
+but a longest column of $S$, with target length between $0.49a$ and $0.51a$.
+Take $r$ between $a/8$ and $0.13a$. Rational linear algebra and comparisons of
+squared lengths suffice. A verified answer has nonzero perpendicular component
+and length below $0.8a$. Replacing the longest column keeps independence and
+decreases the product of column lengths by a factor at most $0.8$. Clearing
+denominators gives a lower bound $\Delta\ge2^{-|I|}$ on every nonzero lattice
+length, and $a$ starts below $2^{2|I|+1}$. Thus at most $20d(|I|+1)$
+replacements are possible. At the first failure, except for amplified error,
+$a\le8\Gamma\lambda$. This gives SIVP. Stored vectors have bounded length and
+have polynomial bit length by expressing them in the original basis via
+$B^{-1}$.
+
+Use this $S$ and try radii $\Delta/2,\Delta,2\Delta,\ldots$ for any target,
+stopping at the first verified answer. Continue at most until exceeding
+$\Gamma\norm B$. Except for amplified error the first successful radius is at
+most $2\Gamma\lambda$, yielding GDD at factor $3\Gamma$. For GapCRP we use
+$\lambda\le2\nu$. Indeed if vectors of length at most $2\nu$ spanned a proper
+subspace, a point just beyond distance $\nu$ along a perpendicular ray would
+have a nearest lattice vector outside that subspace with length arbitrarily
+close to or below $2\nu$, contradicting discreteness.
+
+Sample $x$ uniformly modulo $L$ and round its basis coordinates down to enough
+binary places that $x'$ satisfies $\norm{x-x'}_2\le\theta/4$. This requires
+$O(|I|+\log(d+1))$ places and only $x'$ is generated. Accept a trial if decoding
+$x'$ gives a lattice point within $7\Gamma\theta$. If $\nu\le\theta$ this
+succeeds except for amplified error. If $\nu>16\Gamma\theta$, take a point $y$
+at distance $\nu$. The sum of the distances of $x$ and $y-x$ from $L$ is at
+least $\nu$. Their marginal laws agree modulo $L$, so with probability at least
+$1/2$, $\operatorname{dist}(x,L)\ge\nu/2$. Then the trial rejects. Require
+acceptance in four independent trials. In all procedures amplify each promised
+incremental call by independent repetitions to make the probability of any
+promised failure below $1/10$ by a union bound over the polynomial call cap,
+using fresh coins on each call. If a call cap is reached without the required
+output we declare failure.
+
+\subsection{Intervals at a fixed exponent}\label{sec:intervals}
+
+The encoding consumes about $d\log n$ bits. To cover this cost, $\log n$ must be
+large enough for the available precision. At the other end, trying all sizes
+through $n$ and amplifying rare successes must still fit the forbidden lattice
+time. For a fixed positive excess over cubic precision there is room between
+these two constraints. We use the whole interval to avoid any advice about which
+size works.
+
+For an integer $j\ge4$ put
+\[
+  h=1/j,\qquad g=\alpha h-h^2,\qquad
+  a=\frac1{2+h-h^2/4},\qquad \beta=\frac1{2+h-h^2/2} .
+\]
+Thus $0<a<\beta<1/2$. For $w\ge2$ define
+\[
+  s_j(w)=\ceil{w^{3+h-h^2/8}},\qquad q_j(w)=\floor{w^g} .
+\]
+For dimension $d$ the interval of sizes consists of all $n$ such that
+\[
+  L_d=\ceil{d^a}\le w\le U_d=\floor{d^\beta} .
+\]
+At size $n$ the test gives the machine independent random $p$-bit dyadics $X_i$,
+where $p=w^5$, and allows $n^{(j+10)q_j(w)}$ steps. Success means a nonzero
+ternary answer satisfying
+\begin{equation}\label{eq:test}
+  \operatorname{dist}\Bigl(\sum_i z_iX_i,\;\Z\Bigr)\le 2^{-s_j(w)} .
+\end{equation}
+
+\begin{lemma}\label{lem:intervals}
+Under the chosen hypothesis, for each fixed $j\ge4$ and each finite list of
+machines there are arbitrarily large $d$ such that throughout the interval every
+listed machine has test success probability less than $n^{-(j+10)q_j(w)}$.
+\end{lemma}
+
+\begin{proof}
+Suppose instead that for every sufficiently large $d$, at least one machine
+reaches the indicated probability at some size in the interval. For all sizes in
+the interval, $d\le w^{2+h-h^2/4}$, and $k=\ceil{\log(64dn)}\le2w$ for large
+$d$. Consequently
+\[
+  dk\le 2w^{3+h-h^2/4}\le s_j(w)\le p .
+\]
+We can use Lemma~\ref{lem:incremental}. Try every size and machine, using
+$\ceil{16n^{1+(j+10)q_j(w)}}$ independent trials for each and returning any
+verified answer. Take $\Gamma=1024d^32^{2(U_d+1)}$ to cover all sizes. On the
+incremental promise the good pair alone succeeds with probability at least
+$1-e^{-4}$. Verification makes prior trials safe.
+
+There are at most $2^{U_d+1}$ sizes. All powers with rational exponents and
+integer rounding used here are computed by comparisons of integer powers.
+Including the reductions to the three lattice problems gives
+\[
+  \log(16\Gamma)=O(d^\beta),\qquad
+  \text{time}\le 2^{O(d^{\beta(1+g)})}\operatorname{poly}(|I|).
+\]
+When $\alpha=1/2$, $2g<h-h^2/2$ gives $\beta(1+g)<1/2$. Choose a fixed rational
+$c$ strictly between $\beta(1+g)$ and $1/2$. For large $d$ the factor is at most
+$2^{d^c}$ and the time is at most $2^{O(d^c)}\operatorname{poly}(|I|)$, a
+contradiction. When $\alpha=1$, $g<h-h^2/2$ gives $\beta(1+g)<1-\beta$. Choose a
+fixed $\delta>0$ with $\beta(1+g)<(1-\beta)(1-\delta)$, and use
+$\ell=\ceil{d^\beta}$. This contradicts the restricted hypothesis. All these
+choices are for one fixed $j$ at a time.
+\end{proof}
+
+\subsection{One computable threshold}\label{sec:threshold}
+
+We keep a stage active until we have found an interval of hard sizes. The search
+may finish long after those sizes have passed. It suffices to guarantee that
+they lie within the stage, since the functions defining the precision and time
+use only the current and past stages.
+
+Fix an effective enumeration of all randomized bit machines, for example by
+lexicographic order within each description length, with malformed descriptions
+interpreted as failures. We use only finite tests. For fixed $n$, $j$ and a
+fixed machine, the probability of~\eqref{eq:test} under the time cap is rational
+and computable exactly. Enumerate all $np$ input bits and all coin strings of
+length equal to the cap, ignoring unused coins. Check the output by integer
+arithmetic. Thus even the strict comparison with $n^{-(j+10)q_j(w)}$ is
+decidable. Simulating a machine that computes the very functions defined below
+requires only executing its code for the specified number of steps.
+
+\paragraph{Construction.}
+Use integer ticks $w=2,3,\ldots$. Start stage $j=4$ at $r_4=2$. On entering
+stage $j$ at tick $r_j$, search in increasing order for an integer $d$ satisfying
+the conclusion of Lemma~\ref{lem:intervals} for the first $j$ machines and
+\begin{equation}\label{eq:stage}
+  L_d\ge\max\{2^{j^4},(r_j+1)^{8j}\},\qquad U_d\ge jL_d .
+\end{equation}
+Perform just one elementary search step per tick. When the search has succeeded
+and tick $U_d$ has passed, start the next stage at the following tick.
+Figure~\ref{fig:stages} shows the order of the endpoints. The lower bounds
+in~\eqref{eq:stage} hold for all sufficiently large $d$ at fixed $j,r_j$, since
+$\beta>a$. Every stage therefore terminates.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[-{Latex[length=2mm]}] (0,0) -- (12.4,0) node[right]{$w$};
+  \foreach \x/\lab in {.6/{$r_j$},2.4/{$L_d$},9.6/{$U_d$},11.4/{$r_{j+1}$}}{
+    \draw (\x,-.12) -- (\x,.12);
+    \node[below] at (\x,-.18) {\small\lab};
+  }
+  \draw[|-|] (2.4,.55) -- (9.6,.55)
+    node[midway,above]{\small all tested success probabilities are below the cutoff};
+  \node[below] at (6,-.75) {\small stage $j$};
+  \draw[dotted] (.6,-.6) -- (11.4,-.6);
+\end{tikzpicture}
+\caption{Lemma~\ref{lem:intervals} supplies an interval for each stage. The
+search may finish long after the interval. Until it finishes the stage index
+stays fixed, and the interval lies entirely within the stage.}
+\label{fig:stages}
+\end{figure}
+
+Let $j(w)$ be the stage at tick $w$, using the stage in effect before the step
+of that tick. Define
+\begin{equation}\label{eq:HG}
+  H(w)=\max_{2\le u\le w}\ceil{u^{1/j(u)}},\qquad
+  G(w)=\max_{2\le u\le w}q_{j(u)}(u).
+\end{equation}
+These functions are total and computable in time polynomial in $w$ even if a
+search never ends. Simulate the first $w$ ticks of a fixed deterministic search
+machine. A tick performs one Turing step, with polynomial overhead in $w$ for
+supplying stage start times and comparing the tick with a stored endpoint. The
+machine writes long integers one symbol at a time. At each tick $u\le w$,
+$j(u)\le w+4$, and the rational exponents in~\eqref{eq:HG} have denominators
+$O((w+4)^2)$. Integer powering and binary search take polynomial time in $w$. In
+particular computing the functions at $w$ never requires completing the tests at
+size $2^w$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard} for dyadic inputs]
+Since $j(w)\to\infty$, the prefix maximum $H(w)$ is $w^{o(1)}$. Indeed after any
+fixed starting segment, the exponents are uniformly as small as desired. At
+$w=L_d$ in stage $j$, the term $w^{1/j}$ is at least $2^{j^3}$, so $H$ diverges.
+We have $G\le H^\alpha$. At a maximizing $u$ for $H(w)$ we have $j(u)\to\infty$
+as $w\to\infty$ and $u^{1/j(u)}\ge H(w)-1$. Hence
+\[
+  G(w)\ge(H(w)-1)^{\alpha-1/j(u)}-1,
+\]
+as required.
+
+For the selected $d$ in stage $j$, set $N_j=2^{L_d}$ and $M_j=2^{U_d+1}-1$.
+These intervals are disjoint and their logarithm ratios are at least $j$. Within
+the interval, $G(w)=q_j(w)$. Indeed earlier stages contribute at most $r_j$,
+whereas $g\ge1/(4j)$ and~\eqref{eq:stage} give $q_j(w)>r_j$. Also
+$H(w)\ge w^h$, so
+\[
+  \frac{B(n)}{s_j(w)}\ge w^{h^2/8}\ge 2^{j^2/8}.
+\]
+Thus for each fixed $c>0$ and all sufficiently large stages,
+$\sqrt n\,2^{-cB(n)}\le2^{-s_j(w)}$. Absolute discrepancy upper bounds distance
+modulo one. A fixed algorithm eventually occurs among the machines tested at
+each stage. Its time allowance $n^{G(w)}$ is below the test cap, and its success
+probability is less than $n^{-(j+10)G(w)}$. This proves the claimed bound.
+\end{proof}
+
+\begin{corollary}\label{cor:hardpigeon}
+Under either hypothesis of Theorem~\ref{thm:hard}, let $M=2^{B(n)}-1$. On a
+uniformly random $n$-element subset of $\{1,\ldots,M\}$ no uniform randomized
+polynomial-time algorithm finds distinct equal-sum subsets with inverse
+polynomial probability for all sufficiently large $n$. The same intervals work
+for every fixed algorithm and inverse polynomial.
+\end{corollary}
+
+\begin{proof}
+For large $n$, $nM<2^n-1$, so an answer always exists by the pigeonhole
+principle of Papadimitriou~\cite{pap}. Set $a_i=\floor{2^{B(n)}X_i}$. Since
+$B(n)\le p$, these integers are uniform and independent on $\{0,\ldots,M\}$.
+With probability at least $1-(n+\binom n2)2^{-B(n)}=1-o(1)$ they are positive
+and distinct. Conditioned on this event the unordered set is uniform. Subtract
+the incidence vectors of any answer on the sorted set, restoring the original
+order. The resulting nonzero ternary vector has discrepancy on $X$ at most
+$n2^{-B(n)}\le\sqrt n\,2^{-B(n)/2}$. Theorem~\ref{thm:hard} with $c=1/2$ bounds
+the conditional success on the indicated intervals by $(1+o(1))n^{-G(w)}$. The
+reduction runs in polynomial time.
+\end{proof}
+
+Corollary~\ref{cor:hardpigeon} and Corollary~\ref{cor:equal} bound the same
+parameter from the two sides. Equal sums are found in polynomial time for
+entries of at most $c'\bs$ bits, and are hard on random sets with entries of
+$B(n)$ bits.
+
+\subsection{Uniform and Gaussian inputs}\label{sec:realinputs}
+
+The test in Section~\ref{sec:intervals} uses distance modulo one. This choice
+lets us transfer the same intervals to the distributions on real inputs, without
+deciding a success probability over real numbers.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hard} for real inputs]
+Fix a machine and $c>0$. We construct a single dyadic machine, which computes
+$G(w)$ and simulates the given machine up to $T=n^{G(w)}$ steps. Throughout the
+proof $n$ belongs to the selected interval in a sufficiently large stage $j$.
+Write $s=s_j(w)$. Always output the simulated signs, with failure for any
+malformed output. In the ideal experiment extend each dyadic $X_i$ to
+$u_i=X_i+2^{-p}v_i$, where the $v_i$ are independent uniform reals in $[0,1)$.
+Thus $u_i$ are independent uniform reals. For the uniform case simply simulate
+the machine on $u$. If it succeeds then
+\[
+  \operatorname{dist}\Bigl(\sum_i z_iX_i,\Z\Bigr)\le n2^{-p}+\sqrt n\,2^{-cB(n)}\le2^{-s}.
+\]
+Only the first $T$ fractional bits of each $u_i$ can be read. They are generated
+exactly.
+
+For the Gaussian case let $W=2^w$ and independently at each coordinate draw
+$K_i\in\Z$ with probabilities proportional to
+\[
+  f(K_i+u_i),\qquad f(x)=e^{-x^2/(2W^2)} .
+\]
+Use the input $x_i=(K_i+u_i)/W$. If the machine succeeds,
+\[
+  \operatorname{dist}\Bigl(\sum_i z_iX_i,\Z\Bigr)\le n2^{-p}+W\sqrt n\,2^{-cB(n)}\le2^{-s}.
+\]
+Both inequalities for the two distributions use $p=w^5$, $s\le2w^{3+1/4}$, and
+$B(n)/s\to\infty$ on these intervals.
+
+Put $Z(u)=\sum_{k\in\Z}f(k+u)$. The difference between this sum and
+$\int_{\mathbb R}f=W\sqrt{2\pi}$ is at most $2$. Indeed the error on each unit
+interval is bounded by the variation there, and the total variation of the
+function is $2$. The density of $x_i$ divided by the standard normal density is
+$W\sqrt{2\pi}/Z(\{Wx_i\})$. Since $n/2<W\le n$, the joint density ratio is at
+least $(1+2/(W\sqrt{2\pi}))^{-n}\ge e^{-2}$. Thus a true success probability at
+least $1/T$ gives ideal test success at least $e^{-2}/T$.
+
+Here are finite implementation details. Use $m=T+p+10w+20$ fractional bits of
+each $u_i$ and denote this truncation by $u_i'$. Conditional on a fixed integer
+$K_i$, replacing $u_i$ by $u_i'$ gives exactly the same integer part and first
+$T$ fractional bits of $x_i$. This follows by taking floors after multiplying by
+$2^T$ and using $W=2^w$, also for negative $K_i$. Restrict $K_i$ to
+$[-nW,nW]$. Uniformly in $u_i$, the discarded probability is $e^{-\Omega(n^2)}$
+by the Gaussian integral tail bound and $Z(u_i)\ge W\sqrt{2\pi}-2$. On this
+range $|f'|\le1$. Compute each weight at $u_i'$ to additive error $2^{-m}$,
+round to a nonnegative dyadic with that accuracy, and normalize the table. The
+total variation error per coordinate is $O(n^22^{-m})+e^{-\Omega(n^2)}$. Indeed
+there are $O(n^2)$ weights, each changes by at most $2^{1-m}$ before
+normalization, and the true retained sum exceeds one. Sample by rounding the
+cumulative probabilities down to multiples of $2^{-m}$, introducing another
+$O(n^22^{-m})$ error. These bounds hold conditional on the full $u_i$. They
+therefore couple the prefixes actually observed by the machine. They do not
+compare a discrete distribution directly to a continuous one in total variation.
+
+All tables are computed in time polynomial in $T,n$. For example, the exponent
+in $f$ has magnitude $O(n^2)$ and polynomial bit length. For $x\ge0$ approximate
+$e^{-x}$ on this range with its Taylor polynomial of degree
+$\ceil{16(x+m+1)}$ using rational arithmetic. The remainder is bounded by
+$x^{D+1}/(D+1)!$ at degree $D$, which is below $2^{-m-2}$ by the factorial
+bound. Rounding to the nearest multiple of $2^{-m}$ and clipping to $[0,1]$
+suffices. Summing the errors over $n$ coordinates gives $o(1/T)$ since
+$\log T=w^{1+o(1)}$. Thus either real machine succeeding with probability at
+least $1/T$ gives a dyadic test machine succeeding with probability at least
+$e^{-2}/(2T)$. The dyadic machine is fixed, including its simulation and
+evaluation of $G$. Its time $\operatorname{poly}(T,n)$ is below
+$n^{(j+10)q_j(w)}$ for large $j$. Its success contradicts the selected interval.
+This completes the proof.
+\end{proof}
+
+\paragraph{Scope.}
+The algorithm computing $H$ can be fixed before choosing any solver. The
+dependence on the enumeration and the time needed to find hard intervals is
+essential to the stated construction. No particular familiar slowly growing
+function is certified in place of $H$. Indeed $j=j(w)\ge5$ implies
+$w\ge r_j>2^{(j-1)^4}$ by~\eqref{eq:stage} at the preceding stage. Consequently
+\[
+  H(w)\ge 2^{(\log w)/(1+(\log w)^{1/4})} .
+\]
+This particular multiplier exceeds every fixed power of $\log w$. The union of
+the selected intervals is a robust set of sizes in the sense of Fortnow and
+Santhanam~\cite{fs}, since it contains $[N_j,N_j^{\,j}]$ for every $j$. The
+result leaves open the behavior on the other sizes, the exact cubic threshold,
+hardness at a constant multiple of $\log^3 n$ bits, and algorithms with
+arbitrary advice or unit-cost arithmetic on exact real numbers. It also leaves
+the gap of Theorem~\ref{thm:main} open: between $\Omega(\bs)$ attainable bits
+and $B(n)$ hard bits there remains a factor $(\log\log n)^3H(w)$.
